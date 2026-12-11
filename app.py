@@ -18,9 +18,10 @@ st.set_page_config(page_title="Ticket Triage AI", page_icon="🎫", layout="wide
 
 with st.sidebar:
     st.header("Configuración")
-    default_kind = "llm" if os.getenv("ANTHROPIC_API_KEY") else "baseline"
+    has_key = any(os.getenv(k) for k in ("GEMINI_API_KEY", "ANTHROPIC_API_KEY", "TRIAGE_API_KEY"))
+    default_kind = "llm" if has_key or os.getenv("TRIAGE_PROVIDER") == "ollama" else "baseline"
     kind = st.radio("Clasificador", ["llm", "baseline"], index=0 if default_kind == "llm" else 1,
-                    help="baseline = palabras clave, sin API key")
+                    help="llm usa TRIAGE_PROVIDER (gemini por defecto); baseline = palabras clave")
     threshold = st.slider("Umbral de confianza para auto-aprobar", 0.5, 0.95, 0.75, 0.05)
     reviewer = st.text_input("Revisor", value="analista")
 

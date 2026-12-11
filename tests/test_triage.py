@@ -1,3 +1,4 @@
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -127,3 +128,84 @@ def test_evaluate_end_to_end(tmp_path):
     m = eval_main(["--data", DEMO, "--classifier", "baseline", "--out", str(tmp_path)])
     assert m["n_tickets"] == 24
     assert (tmp_path / "eval_baseline_keywords.md").exists()
+
+
+# ---------- proveedor compatible con OpenAI (Gemini / Ollama) ----------
+class FakeOpenAI:
+    def __init__(self, responses):
+        self.responses = list(responses)
+        self.calls = 0
+        self.chat = SimpleNamespace(completions=self)
+
+    def create(self, **kwargs):
+        self.calls += 1
+        assert kwargs["tool_choice"]["function"]["name"] == "triage_ticket"
+        kind, payload = self.responses.pop(0)
+        if kind == "tool":
+            msg = SimpleNamespace(content=None, tool_calls=[SimpleNamespace(
+                function=SimpleNamespace(name="triage_ticket", arguments=payload))])
+        else:
+            msg = SimpleNamespace(content=payload, tool_calls=None)
+        return SimpleNamespace(choices=[SimpleNamespace(message=msg)],
+                               usage=SimpleNamespace(prompt_tokens=80, completion_tokens=30))
+
+
+GOOD_JSON = ('{"category": "shipping", "priority": "medium", "summary": "Paquete con retraso",'
+             ' "confidence": 0.85, "rationale": "Habla del envío"}')
+
+
+def test_openai_compat_tool_call():
+    from triage.classifiers import OpenAICompatClassifier
+
+    clf = OpenAICompatClassifier("gemini", client=FakeOpenAI([("tool", GOOD_JSON)]), min_interval_s=0)
+    r = clf.classify("mi paquete no llega")
+    assert r.category == Category.SHIPPING
+    assert clf.usage["input_tokens"] == 80 and clf.name == "llm:gemini:gemini-2.5-flash"
+
+
+def test_openai_compat_json_in_text_and_retry():
+    from triage.classifiers import OpenAICompatClassifier
+
+    client = FakeOpenAI([("text", "no sé"), ("text", "Claro: " + GOOD_JSON)])
+    r = OpenAICompatClassifier("ollama", client=client, min_interval_s=0).classify("x")
+    assert r.priority == Priority.MEDIUM and client.calls == 2
+
+
+def test_provider_selection(monkeypatch):
+    from triage.classifiers import OpenAICompatClassifier, get_classifier
+
+    monkeypatch.setenv("TRIAGE_PROVIDER", "gemini")
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.delenv("TRIAGE_API_KEY", raising=False)
+    with pytest.raises(ValueError, match="GEMINI_API_KEY"):
+        get_classifier("llm")
+    monkeypatch.setenv("GEMINI_API_KEY", "fake")
+    assert isinstance(get_classifier("llm"), OpenAICompatClassifier)
+
+
+def test_review_sheet_roundtrip(tmp_path):
+    import csv as _csv
+
+    from openpyxl import load_workbook
+
+    from eval.review_sheet import build, export
+
+    pre = tmp_path / "pre.csv"
+    with open(DEMO, encoding="utf-8") as f:
+        rows = list(_csv.DictReader(f))
+    with pre.open("w", newline="", encoding="utf-8") as f:
+        w = _csv.DictWriter(f, fieldnames=["id", "category", "priority"])
+        w.writeheader()
+        w.writerows({"id": r["id"], "category": r["category"], "priority": r["priority"]} for r in rows)
+    xlsx, out = tmp_path / "r.xlsx", tmp_path / "labeled.csv"
+    build(Path(DEMO), pre, xlsx)
+    with pytest.raises(SystemExit):  # nada revisado todavía
+        export(xlsx, out)
+    wb = load_workbook(xlsx)
+    ws = wb["revision"]
+    for row in ws.iter_rows(min_row=2):
+        row[6].value = "si"
+    ws["E2"] = "other"  # una corrección
+    wb.save(xlsx)
+    export(xlsx, out)
+    assert len(load_labeled(out)) == 24

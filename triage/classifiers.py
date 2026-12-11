@@ -1,10 +1,15 @@
 """Clasificadores intercambiables.
 
 - LLMClassifier: Claude con tool use forzado -> salida estructurada validada.
+- OpenAICompatClassifier: cualquier API compatible con OpenAI con function calling
+  forzado. Presets gratuitos: Gemini (plan gratis de Google AI Studio) y Ollama (local).
 - KeywordBaseline: reglas simples, sirve de línea base para comparar.
+
+Proveedor con TRIAGE_PROVIDER = gemini | anthropic | ollama | openai_compat
 """
 from __future__ import annotations
 
+import json
 import os
 import re
 import time
@@ -83,6 +88,107 @@ class LLMClassifier:
             self.usage["output_tokens"] += getattr(usage, "output_tokens", 0) or 0
 
 
+PRESETS = {
+    # Plan gratuito de Google AI Studio: llave gratis en https://aistudio.google.com/apikey
+    "gemini": {
+        "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
+        "model": "gemini-2.5-flash",
+        "key_env": "GEMINI_API_KEY",
+        "min_interval_s": 6.5,  # el plan gratis limita las peticiones por minuto
+    },
+    # Modelo local, sin llave ni costo: https://ollama.com  (ollama pull llama3.1:8b)
+    "ollama": {
+        "base_url": "http://localhost:11434/v1",
+        "model": "llama3.1:8b",
+        "key_env": None,
+        "min_interval_s": 0.0,
+    },
+}
+
+
+class OpenAICompatClassifier:
+    """Clasificador para APIs compatibles con OpenAI (Gemini, Ollama, Groq, OpenAI...)."""
+
+    def __init__(self, provider: str = "gemini", model: str | None = None, client=None,
+                 max_retries: int = 4, min_interval_s: float | None = None):
+        preset = PRESETS.get(provider, {})
+        self.model = model or os.getenv("TRIAGE_MODEL") or preset.get("model")
+        if not self.model:
+            raise ValueError("Define TRIAGE_MODEL para el proveedor openai_compat")
+        self.name = f"llm:{provider}:{self.model}"
+        self.max_retries = max_retries
+        env_interval = os.getenv("TRIAGE_MIN_INTERVAL")
+        self.min_interval_s = (min_interval_s if min_interval_s is not None
+                               else float(env_interval) if env_interval
+                               else preset.get("min_interval_s", 0.0))
+        self._last_call = 0.0
+        if client is None:
+            from openai import OpenAI  # import tardío: los tests no lo necesitan
+
+            key_env = preset.get("key_env")
+            api_key = os.getenv("TRIAGE_API_KEY") or (os.getenv(key_env) if key_env else None) or "not-needed"
+            if key_env and api_key == "not-needed":
+                raise ValueError(f"Falta la variable {key_env} (o TRIAGE_API_KEY)")
+            client = OpenAI(base_url=os.getenv("TRIAGE_BASE_URL") or preset.get("base_url"), api_key=api_key)
+        self.client = client
+        self.usage = {"input_tokens": 0, "output_tokens": 0, "calls": 0}
+
+    def _throttle(self) -> None:
+        wait = self.min_interval_s - (time.monotonic() - self._last_call)
+        if wait > 0:
+            time.sleep(wait)
+        self._last_call = time.monotonic()
+
+    @staticmethod
+    def _extract(resp) -> dict:
+        msg = resp.choices[0].message
+        calls = getattr(msg, "tool_calls", None) or []
+        for call in calls:
+            if call.function.name == TOOL_NAME:
+                return json.loads(call.function.arguments)
+        # Algunos modelos responden el JSON como texto: se intenta rescatar
+        content = (msg.content or "").strip()
+        match = re.search(r"\{.*\}", content, re.S)
+        if match:
+            return json.loads(match.group(0))
+        raise ValueError("La respuesta no trae la llamada a la herramienta")
+
+    def classify(self, text: str) -> TriageResult:
+        last_err: Exception | None = None
+        for attempt in range(self.max_retries + 1):
+            self._throttle()
+            try:
+                resp = self.client.chat.completions.create(
+                    model=self.model,
+                    temperature=0,
+                    messages=[
+                        {"role": "system", "content": SYSTEM_PROMPT},
+                        {"role": "user", "content": f"<ticket>\n{text}\n</ticket>"},
+                    ],
+                    tools=[{"type": "function", "function": {
+                        "name": TOOL_NAME,
+                        "description": "Registra la clasificación del ticket.",
+                        "parameters": tool_input_schema(),
+                    }}],
+                    tool_choice={"type": "function", "function": {"name": TOOL_NAME}},
+                )
+                self._track(resp)
+                return TriageResult.model_validate(self._extract(resp))
+            except (ValidationError, ValueError) as e:
+                last_err = e  # salida mal formada: reintentar
+            except Exception as e:  # red / 429 del plan gratuito: espera creciente
+                last_err = e
+                time.sleep(min(5 * 2**attempt, 60))
+        raise ClassificationError(f"No se pudo clasificar tras {self.max_retries + 1} intentos: {last_err}")
+
+    def _track(self, resp) -> None:
+        self.usage["calls"] += 1
+        usage = getattr(resp, "usage", None)
+        if usage is not None:
+            self.usage["input_tokens"] += getattr(usage, "prompt_tokens", 0) or 0
+            self.usage["output_tokens"] += getattr(usage, "completion_tokens", 0) or 0
+
+
 _RULES: list[tuple[Category, list[str]]] = [
     (Category.BILLING, ["cobr", "cargo", "factura", "reembols", "pago", "tarjeta", "precio", "plan",
                         "suscrip", "charge", "invoice", "refund", "billing", "payment"]),
@@ -130,7 +236,10 @@ class KeywordBaseline:
 
 def get_classifier(kind: str) -> Classifier:
     if kind == "llm":
-        return LLMClassifier()
+        provider = os.getenv("TRIAGE_PROVIDER", "gemini")
+        if provider == "anthropic":
+            return LLMClassifier()
+        return OpenAICompatClassifier(provider=provider)
     if kind == "baseline":
         return KeywordBaseline()
     raise ValueError(f"Clasificador desconocido: {kind} (usa 'llm' o 'baseline')")

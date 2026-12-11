@@ -1,6 +1,6 @@
 # Guía de etiquetado (100 tickets)
 
-Etiqueta **antes** de ver lo que dice el modelo, para no sesgarte.
+Flujo de este repo: los tickets vienen pre-etiquetados (`propuesta_*`) y tú decides la etiqueta final en `data/revision_100.xlsx`. Para no quedarte con la propuesta por inercia, **lee el ticket y decide tú primero; después compara** con la propuesta. Si dudas entre dos, escribe por qué en `nota`.
 
 ## De dónde sacar los tickets
 
