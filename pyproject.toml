@@ -1,0 +1,25 @@
+[project]
+name = "ticket-triage-ai"
+version = "0.1.0"
+description = "Clasificación y resumen de tickets con LLM, salida estructurada y revisión humana"
+requires-python = ">=3.11"
+dependencies = [
+    "anthropic>=0.40",
+    "pydantic>=2.7",
+    "scikit-learn>=1.4",
+    "streamlit>=1.38",
+    "pandas>=2.2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 115
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

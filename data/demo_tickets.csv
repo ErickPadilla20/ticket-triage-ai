@@ -1,0 +1,25 @@
+id,text,category,priority
+D01,"Hola, me cobraron dos veces la suscripción de diciembre en mi tarjeta. ¿Me pueden reembolsar uno de los cargos?",billing,high
+D02,"Necesito la factura del mes pasado con mi RFC, no me llegó al correo.",billing,low
+D03,"¿Cuánto cuesta pasar del plan básico al plan pro? No encuentro los precios.",billing,low
+D04,"Me están cobrando aunque cancelé hace dos meses. Ya van 3 cargos que no reconozco, quiero mi dinero de vuelta YA.",billing,urgent
+D05,"La app se cierra sola cada vez que intento subir una foto desde Android.",technical,medium
+D06,"Desde esta mañana el panel marca error 500 y no podemos procesar ningún pedido, todo el equipo está detenido.",technical,urgent
+D07,"El reporte mensual tarda casi 5 minutos en cargar, antes era inmediato.",technical,medium
+D08,"El botón de exportar a Excel no hace nada en Safari, en Chrome sí funciona.",technical,low
+D09,"Olvidé mi contraseña y el correo de recuperación nunca llega, ya revisé spam.",account,high
+D10,"Quiero cambiar el correo asociado a mi cuenta porque ya no uso el anterior.",account,low
+D11,"Perdí mi celular y no puedo entrar porque me pide el código de verificación 2FA. Necesito acceso hoy para cerrar nómina.",account,urgent
+D12,"¿Cómo borro mi cuenta y todos mis datos?",account,medium
+D13,"Sería bueno que pudieran agregar modo oscuro a la app.",feature_request,low
+D14,"Sugerencia: poder programar el envío de reportes por correo cada lunes.",feature_request,low
+D15,"¿Podrían agregar integración con Google Calendar? La usamos todo el equipo.",feature_request,low
+D16,"Mi paquete dice entregado pero nunca llegó, ya pregunté con los vecinos.",shipping,high
+D17,"El número de guía que me dieron no aparece en la página de la paquetería.",shipping,medium
+D18,"Necesito cambiar la dirección de entrega de mi pedido, todavía no sale.",shipping,medium
+D19,"Mi envío lleva 10 días de retraso y era un regalo de cumpleaños para el sábado.",shipping,high
+D20,"Solo quería decirles que el soporte de ayer fue excelente, gracias Laura.",other,low
+D21,"¿Tienen vacantes en el área de ventas? Me interesa trabajar con ustedes.",other,low
+D22,"No puedo iniciar sesión y además me llegó un cargo que no reconozco, creo que alguien entró a mi cuenta.",account,urgent
+D23,"La página de pago marca error al poner mi tarjeta y no me deja comprar.",technical,high
+D24,"¿Hacen envíos a Guatemala? Y si sí, ¿cuánto cuesta el envío?",shipping,low
