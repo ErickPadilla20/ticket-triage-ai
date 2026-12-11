@@ -1,0 +1,33 @@
+name: Descargar tickets públicos
+
+# Corre en GitHub (que sí llega a Hugging Face) y deja la muestra versionada en el repo
+on:
+  push:
+    branches: [main]
+    paths: ["eval/fetch_public_tickets.py"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Muestra de 100 tickets (semilla fija)
+        run: |
+          if [ -f data/public_sample.csv ] && [ "${{ github.event_name }}" != "workflow_dispatch" ]; then
+            echo "data/public_sample.csv ya existe; no se vuelve a muestrear"; exit 0
+          fi
+          python -m eval.fetch_public_tickets --n 100 --language en --seed 42
+      - name: Guardar en el repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/public_sample.csv
+          git diff --cached --quiet || git commit -m "Muestra de 100 tickets públicos (semilla 42)"
+          git push

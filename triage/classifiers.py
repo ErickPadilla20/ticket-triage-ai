@@ -43,7 +43,7 @@ class LLMClassifier:
     """Clasificador con Claude. La salida se fuerza a un esquema y se valida con Pydantic."""
 
     def __init__(self, model: str | None = None, client=None, max_retries: int = 2):
-        self.model = model or os.getenv("TRIAGE_MODEL", "claude-haiku-5-5")
+        self.model = model or os.getenv("TRIAGE_MODEL") or "claude-haiku-5-5"
         self.name = f"llm:{self.model}"
         self.max_retries = max_retries
         if client is None:

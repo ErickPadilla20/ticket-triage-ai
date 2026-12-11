@@ -74,6 +74,8 @@ python -m eval.evaluate --data data/labeled_tickets.csv --classifier baseline
 python -m eval.evaluate --data data/labeled_tickets.csv --classifier llm
 ```
 
+En GitHub Actions: `fetch-tickets.yml` genera la muestra (paso 1) y `evaluate.yml` corre el paso 4 cada vez que cambia `data/labeled_tickets.csv`, con la llave en el secreto `GEMINI_API_KEY` (sin llave, corre solo la línea base). Los reportes quedan versionados en `reports/`.
+
 Las pre-etiquetas (`data/prelabels.csv`) las propuso un modelo distinto al que se evalúa; la revisión humana es la que define la etiqueta final, y `export` cuenta cuántas se corrigieron (`data/labeled_tickets.review.json`). Las etiquetas originales del dataset usan otra taxonomía y se conservan solo como referencia.
 
 Se generan `reports/eval_*.md` y `.json` con accuracy y macro-F1 de categoría, precision/recall por clase, matriz de confusión, accuracy de prioridad (exacta y a ±1 nivel), porcentaje auto-aprobado vs enviado a revisión, **accuracy dentro de lo auto-aprobado** (lo que llegaría al cliente sin que lo vea nadie), latencia y tokens.
