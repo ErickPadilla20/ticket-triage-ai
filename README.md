@@ -118,4 +118,5 @@ tests/                 19 pruebas (esquema, reintentos, enrutamiento, cola, mét
 - La prioridad es más subjetiva que la categoría; por eso se reporta también la accuracy a ±1 nivel.
 - El texto de los tickets se envía al proveedor del LLM. En el plan gratuito de Gemini, Google puede usar los datos para mejorar sus productos: úsalo solo con datos públicos o anonimizados.
 - Los tickets del dataset son sintéticos y en inglés; con tickets reales en español la precisión puede ser distinta.
+- La muestra está desbalanceada: casi la mitad es `technical` y no trae tickets de `shipping` y casi ninguno de `account`, así que la precision/recall de esas clases no se puede medir con este set.
 - El plan gratuito limita las peticiones por minuto; el clasificador espera entre llamadas (`TRIAGE_MIN_INTERVAL`), así que 100 tickets tardan ~11 min.

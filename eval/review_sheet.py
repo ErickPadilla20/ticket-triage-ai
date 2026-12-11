@@ -43,7 +43,7 @@ def build(tickets: Path, prelabels: Path, out: Path) -> None:
     for r in rows:
         p = pre.get(r["id"], {})
         pc, pp = p.get("category", ""), p.get("priority", "")
-        ws.append([r["id"], r["text"], pc, pp, pc, pp, "no", ""])
+        ws.append([r["id"], r["text"], pc, pp, pc, pp, "no", p.get("nota", "")])
 
     head_fill = PatternFill("solid", fgColor="1F2937")
     for cell in ws[1]:

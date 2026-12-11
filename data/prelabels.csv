@@ -1,0 +1,101 @@
+id,category,priority,nota
+HF-2552,other,low,Pregunta preventa sobre seguridad
+HF-3250,other,low,
+HF-10472,feature_request,low,
+HF-11406,other,low,
+HF-43243,technical,high,
+HF-60404,other,low,Ambiguo: ¿marketing?
+HF-2547,technical,high,
+HF-55837,billing,low,Mezcla servicios y precios
+HF-10440,technical,urgent,Posible brecha de datos
+HF-55808,other,low,Muy corto y ambiguo
+HF-25046,feature_request,low,
+HF-10475,technical,high,
+HF-28105,other,low,Consulta de cómo hacer (no falla)
+HF-55883,technical,urgent,Acceso no autorizado en curso
+HF-11483,other,low,
+HF-2509,technical,high,
+HF-8973,other,low,
+HF-25051,other,low,
+HF-14289,other,low,Pide precios entre muchas cosas: ¿billing?
+HF-60479,other,low,
+HF-8963,technical,high,Brecha ya contenida
+HF-10466,technical,medium,
+HF-14285,other,low,
+HF-3264,technical,medium,
+HF-3249,other,low,
+HF-22874,technical,urgent,
+HF-3257,technical,urgent,
+HF-22829,other,low,
+HF-14296,billing,low,Pregunta de precios: ¿billing u other?
+HF-60406,technical,medium,
+HF-11454,technical,medium,
+HF-2571,other,low,
+HF-28126,technical,high,
+HF-43291,other,low,
+HF-8901,billing,high,
+HF-22871,technical,high,
+HF-3224,technical,medium,
+HF-55821,other,low,
+HF-14212,other,low,
+HF-60434,other,low,
+HF-22836,technical,medium,
+HF-55868,technical,high,
+HF-10426,feature_request,medium,¿Petición de mejora o incidente de seguridad?
+HF-3210,technical,medium,
+HF-2573,technical,urgent,
+HF-10492,other,low,
+HF-14207,feature_request,medium,Dudoso: ¿technical?
+HF-3225,other,low,
+HF-60493,technical,medium,
+HF-3263,technical,high,
+HF-60463,technical,medium,
+HF-60471,technical,high,
+HF-28112,billing,low,
+HF-22840,technical,medium,
+HF-8976,other,low,
+HF-22851,technical,high,
+HF-22822,technical,urgent,
+HF-10457,technical,medium,
+HF-11459,other,low,
+HF-3215,technical,high,
+HF-8992,technical,high,
+HF-43282,technical,high,Una sola línea
+HF-11425,other,low,
+HF-8977,other,low,
+HF-28131,billing,medium,¿Error de facturación o técnico?
+HF-22873,technical,high,
+HF-11471,technical,high,Una sola línea: ¿urgent?
+HF-55829,technical,high,
+HF-10474,billing,high,
+HF-14263,other,low,
+HF-2587,account,high,Falla de inicio de sesión: ¿account o technical?
+HF-10493,other,low,
+HF-2555,technical,high,
+HF-14249,billing,medium,
+HF-25008,other,low,
+HF-11462,technical,medium,
+HF-3206,technical,medium,
+HF-10460,other,low,
+HF-55855,technical,high,
+HF-14247,technical,medium,
+HF-10461,other,low,
+HF-43234,technical,medium,
+HF-25000,feature_request,medium,¿Petición de mejora o other?
+HF-28121,technical,urgent,
+HF-8936,billing,high,
+HF-11456,other,low,
+HF-8930,technical,medium,
+HF-11427,technical,urgent,Una sola línea
+HF-60489,billing,medium,Cambio de datos de facturación: ¿account?
+HF-43294,other,low,
+HF-11453,technical,high,
+HF-25060,technical,urgent,
+HF-25006,technical,urgent,
+HF-60433,other,low,
+HF-55885,other,low,
+HF-8929,other,low,
+HF-43248,technical,medium,
+HF-43223,technical,high,
+HF-3247,billing,low,
+HF-2577,technical,medium,
