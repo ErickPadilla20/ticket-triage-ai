@@ -1,0 +1,128 @@
+{
+  "n_tickets": 100,
+  "failures": 0,
+  "category": {
+    "accuracy": 0.67,
+    "macro_f1": 0.479,
+    "per_class": {
+      "billing": {
+        "precision": 0.909,
+        "recall": 1.0,
+        "f1": 0.952,
+        "support": 10
+      },
+      "technical": {
+        "precision": 0.855,
+        "recall": 0.959,
+        "f1": 0.904,
+        "support": 49
+      },
+      "account": {
+        "precision": 0.333,
+        "recall": 1.0,
+        "f1": 0.5,
+        "support": 1
+      },
+      "feature_request": {
+        "precision": 0.185,
+        "recall": 1.0,
+        "f1": 0.312,
+        "support": 5
+      },
+      "shipping": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 0
+      },
+      "other": {
+        "precision": 1.0,
+        "recall": 0.114,
+        "f1": 0.205,
+        "support": 35
+      }
+    },
+    "confusion_matrix": {
+      "labels": [
+        "billing",
+        "technical",
+        "account",
+        "feature_request",
+        "shipping",
+        "other"
+      ],
+      "matrix": [
+        [
+          10,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          47,
+          2,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          5,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          8,
+          0,
+          22,
+          0,
+          4
+        ]
+      ]
+    }
+  },
+  "priority": {
+    "accuracy": 0.73,
+    "within_one_level": 1.0
+  },
+  "human_review": {
+    "threshold": 0.75,
+    "auto_approved_pct": 0.8,
+    "accuracy_auto_approved": 0.613,
+    "sent_to_review_pct": 0.2,
+    "accuracy_sent_to_review": 0.9
+  },
+  "latency_s": {
+    "p50": 6.51,
+    "p95": 8.605
+  },
+  "classifier": "llm:gemini:gemini-3.5-flash-lite",
+  "data": "data/labeled_tickets.csv",
+  "usage": {
+    "input_tokens": 59582,
+    "output_tokens": 8694,
+    "calls": 100
+  }
+}
