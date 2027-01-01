@@ -44,13 +44,16 @@ def load_labeled(path: Path) -> list[dict]:
     return rows
 
 
-def predict_all(clf: Classifier, rows: list[dict], cache: Path) -> dict[str, dict]:
+def predict_all(
+    clf: Classifier, rows: list[dict], cache: Path, max_consecutive_failures: int = 3
+) -> dict[str, dict]:
     """Predice con caché: si se interrumpe, retoma sin volver a pagar llamadas."""
     done: dict[str, dict] = {}
     if cache.exists():
         for line in cache.read_text(encoding="utf-8").splitlines():
             rec = json.loads(line)
             done[rec["id"]] = rec
+    consecutive_failures = 0
     with cache.open("a", encoding="utf-8") as out:
         for i, r in enumerate(rows, 1):
             if r["id"] in done:
@@ -61,6 +64,13 @@ def predict_all(clf: Classifier, rows: list[dict], cache: Path) -> dict[str, dic
                 rec = {"id": r["id"], "ok": True, "result": res.model_dump(mode="json")}
             except ClassificationError as e:
                 rec = {"id": r["id"], "ok": False, "error": str(e)}
+                consecutive_failures += 1
+                print(f"\n{r['id']}: {e}", file=sys.stderr)
+                if consecutive_failures >= max_consecutive_failures:
+                    msg = f"{consecutive_failures} fallos seguidos; se detiene la evaluación. Último: {e}"
+                    raise SystemExit(msg) from e
+            else:
+                consecutive_failures = 0
             rec["latency_s"] = round(time.perf_counter() - t0, 3)
             done[r["id"]] = rec
             out.write(json.dumps(rec, ensure_ascii=False) + "\n")

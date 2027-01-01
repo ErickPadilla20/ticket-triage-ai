@@ -160,7 +160,7 @@ def test_openai_compat_tool_call():
     clf = OpenAICompatClassifier("gemini", client=FakeOpenAI([("tool", GOOD_JSON)]), min_interval_s=0)
     r = clf.classify("mi paquete no llega")
     assert r.category == Category.SHIPPING
-    assert clf.usage["input_tokens"] == 80 and clf.name == "llm:gemini:gemini-2.5-flash"
+    assert clf.usage["input_tokens"] == 80 and clf.name == "llm:gemini:gemini-3.5-flash-lite"
 
 
 def test_openai_compat_json_in_text_and_retry():
@@ -209,3 +209,36 @@ def test_review_sheet_roundtrip(tmp_path):
     wb.save(xlsx)
     export(xlsx, out)
     assert len(load_labeled(out)) == 24
+
+
+def test_openai_compat_does_not_retry_client_errors():
+    from triage.classifiers import OpenAICompatClassifier
+
+    class NotFound(Exception):
+        status_code = 404
+
+    class Boom:
+        calls = 0
+        chat = None
+
+        def __init__(self):
+            self.chat = SimpleNamespace(completions=self)
+
+        def create(self, **kwargs):
+            Boom.calls += 1
+            raise NotFound("model not found")
+
+    with pytest.raises(ClassificationError, match="model not found"):
+        OpenAICompatClassifier("gemini", client=Boom(), min_interval_s=0).classify("x")
+    assert Boom.calls == 1
+
+
+def test_evaluation_stops_after_consecutive_failures(tmp_path):
+    class AlwaysFails:
+        name = "fails"
+
+        def classify(self, text):
+            raise ClassificationError("cuota agotada")
+
+    with pytest.raises(SystemExit, match="3 fallos seguidos"):
+        eval_main(["--data", DEMO, "--out", str(tmp_path)], classifier=AlwaysFails())

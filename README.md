@@ -86,7 +86,7 @@ Las predicciones se guardan en caché (`reports/preds_*.jsonl`): si se corta a l
 
 > Pendiente: se llena al correr la evaluación con los 100 tickets reales.
 
-| | Línea base (palabras clave) | LLM (`gemini-2.5-flash`) |
+| | Línea base (palabras clave) | LLM (`gemini-3.5-flash-lite`) |
 |---|---|---|
 | Accuracy de categoría | — | — |
 | Macro-F1 | — | — |

@@ -92,7 +92,7 @@ PRESETS = {
     # Plan gratuito de Google AI Studio: llave gratis en https://aistudio.google.com/apikey
     "gemini": {
         "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
-        "model": "gemini-2.5-flash",
+        "model": "gemini-3.5-flash-lite",
         "key_env": "GEMINI_API_KEY",
         "min_interval_s": 6.5,  # el plan gratis limita las peticiones por minuto
     },
@@ -178,6 +178,9 @@ class OpenAICompatClassifier:
                 last_err = e  # salida mal formada: reintentar
             except Exception as e:  # red / 429 del plan gratuito: espera creciente
                 last_err = e
+                status = getattr(e, "status_code", None)
+                if status is not None and 400 <= status < 500 and status != 429:
+                    break  # modelo inexistente, llave inválida, etc.: reintentar no sirve
                 time.sleep(min(5 * 2**attempt, 60))
         raise ClassificationError(f"No se pudo clasificar tras {self.max_retries + 1} intentos: {last_err}")
 
