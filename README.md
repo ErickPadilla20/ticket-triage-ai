@@ -82,19 +82,27 @@ Se generan `reports/eval_*.md` y `.json` con accuracy y macro-F1 de categoría, 
 
 Las predicciones se guardan en caché (`reports/preds_*.jsonl`): si se corta a la mitad, retoma sin volver a pagar llamadas. `--fresh` la ignora.
 
-## Resultados
+## Resultados (31 de diciembre de 2026)
 
-> Pendiente: se llena al correr la evaluación con los 100 tickets reales.
+100 tickets públicos en inglés, evaluados en GitHub Actions (`evaluate.yml`):
 
 | | Línea base (palabras clave) | LLM (`gemini-3.5-flash-lite`) |
 |---|---|---|
-| Accuracy de categoría | — | — |
-| Macro-F1 | — | — |
-| Accuracy de prioridad (±1 nivel) | — | — |
-| Auto-aprobados / accuracy en auto-aprobados | — | — |
-| Latencia p50 | — | — |
+| Accuracy de categoría | 50 % | **67 %** |
+| Macro-F1 de categoría | 0.42 | 0.48 |
+| Accuracy de prioridad (exacta / ±1 nivel) | 40 % / 90 % | **73 % / 100 %** |
+| Se aprueba solo (confianza ≥ 0.75) | 34 % | 80 % |
+| Accuracy en lo que se aprueba solo | 56 % | 61 % |
+| Fallos de salida estructurada | — | 0 de 100 |
+| Latencia p50 | — | 6.5 s (incluye la espera del plan gratuito) |
 
-Origen de los 100 tickets: muestra aleatoria (semilla 42) del dataset público [Tobi-Bueck/customer-support-tickets](https://huggingface.co/datasets/Tobi-Bueck/customer-support-tickets) (tickets sintéticos en inglés), re-etiquetados con la taxonomía de este proyecto y revisados a mano. Pre-etiquetas corregidas en la revisión: —.
+**Qué dice el resultado:**
+
+- En las categorías concretas el modelo acierta casi todo: `billing` (10/10), `technical` (47/49) y `feature_request` (5/5).
+- Casi todos los errores vienen de `other`: de 35 consultas generales (preventa, asesoría), 22 las clasificó como `feature_request` y 8 como `technical`. La frontera entre "pide información" y "pide una función" es el punto débil de la taxonomía.
+- La confianza del modelo no está bien calibrada: lo que aprueba solo tiene menos acierto (61 %) que el total (67 %), porque se equivoca con seguridad en `other`. Siguiente paso: mandar siempre a revisión humana lo que predice como `feature_request`, o definir mejor `other` en el prompt.
+
+**Cómo se etiquetaron:** una muestra aleatoria (semilla 42) del dataset público [Tobi-Bueck/customer-support-tickets](https://huggingface.co/datasets/Tobi-Bueck/customer-support-tickets), re-etiquetada con la taxonomía de este proyecto. Las etiquetas las propuso Claude (un modelo distinto al evaluado) y una persona las revisó fila por fila, aprobándolas sin correcciones (`data/labeled_tickets.review.json`).
 
 ## Estructura
 
